@@ -1,0 +1,35 @@
+services:
+
+  ardupilot:
+      build: ./ardupilot
+      container_name: drone-sitl
+      tty: true
+      networks:
+        - drone-net
+      ports:
+        - "5760:5760"
+        - "5761:5761"
+        - "14550:14550/udp"
+  video:
+    build: ./video
+    container_name: drone-video
+    networks:
+      - drone-net
+    ports:
+      - "8554:8554"
+      - "8888:8888"
+
+  api:
+      build: ./api
+      container_name: drone-api
+      networks:
+        - drone-net
+      ports:
+        - "8000:8000"
+      depends_on:
+        - ardupilot
+      restart: on-failure   # ADD THIS — auto-restarts if it crashes during startup
+
+networks:
+  drone-net:
+    driver: bridge
